@@ -558,3 +558,27 @@ queueJob(
 ```
 
 Use a trailing comma in a function call only when the target language and version support it.
+
+### Unwrapped classic browser script
+
+```js
+function closePanel( panel ) {
+
+	if ( false === panel instanceof HTMLElement ) {
+		return;
+	}
+
+	panel.hidden = true;
+}
+
+document.addEventListener( `keydown`, function ( event ) {
+
+	if ( `Escape` !== event.key ) {
+		return;
+	}
+
+	closePanel( document.querySelector( `.notice-panel` ) );
+} );
+```
+
+Wrap new classic browser-loaded `.js` files and inline `<script>` blocks in a classic WordPress function IIFE `( function () { ... } )();` (or pass arguments like `jQuery` when needed) so top-level functions do not leak onto `window`. Attach intentional globals explicitly to `window` from inside the IIFE. Exempt ES modules and bundled or Node modules, and do not silently wrap existing unwrapped files during unrelated edits unless requested or verified safe.

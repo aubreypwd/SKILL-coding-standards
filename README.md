@@ -669,6 +669,57 @@ return {
 };
 ```
 
+### Wrap browser scripts in an IIFE
+
+Wrap new classic browser-loaded `.js` files and inline `<script>` blocks in a classic WordPress function IIFE `( function () { ... } )();` so functions and declarations do not clutter `window`. Pass arguments such as `( function ( $ ) { ... } )( jQuery );` when needed, indent the closure contents by one tab with normal Breathing Room, and omit `'use strict';` unless the project requires it. When something is intentionally global, keep the IIFE wrapper and attach it explicitly to `window` (for example, `window.closePanel = closePanel;`). Exempt ES modules (`<script type="module">` or `import`/`export`) and bundled or Node modules, and do not silently wrap existing unwrapped browser `.js` files during unrelated edits unless requested or verified safe.
+
+Good:
+
+```js
+( function () {
+
+	function closePanel( panel ) {
+
+		if ( false === panel instanceof HTMLElement ) {
+			return;
+		}
+
+		panel.hidden = true;
+	}
+
+	document.addEventListener( `keydown`, function ( event ) {
+
+		if ( `Escape` !== event.key ) {
+			return;
+		}
+
+		closePanel( document.querySelector( `.notice-panel` ) );
+	} );
+} )();
+```
+
+Bad under this skill:
+
+```js
+function closePanel( panel ) {
+
+	if ( false === panel instanceof HTMLElement ) {
+		return;
+	}
+
+	panel.hidden = true;
+}
+
+document.addEventListener( `keydown`, function ( event ) {
+
+	if ( `Escape` !== event.key ) {
+		return;
+	}
+
+	closePanel( document.querySelector( `.notice-panel` ) );
+} );
+```
+
 ## How the agent applies the skill
 
 Before generating or reviewing code, the agent inspects:
@@ -679,7 +730,7 @@ Before generating or reviewing code, the agent inspects:
 - Representative nearby source.
 - The applicable WPCS references, plus inline-documentation references when maintaining existing blocks or creating explicitly requested ones.
 
-The agent then applies the project rules, this skill's explicit overrides, and the relevant positive and reject examples. Before presenting code as compliant, it reviews the exact output for documentation, accessibility, compatibility, comments, whitespace, function-call spacing, strings, variables, object order, ternaries, runtime guards, early returns, and semantic correctness.
+The agent then applies the project rules, this skill's explicit overrides, and the relevant positive and reject examples. Before presenting code as compliant, it reviews the exact output for documentation, accessibility, compatibility, comments, whitespace, function-call spacing, strings, variables, browser-script IIFE scoping, object order, ternaries, runtime guards, early returns, and semantic correctness.
 
 The skill does not silently claim success when a required check was unavailable. It reports the limitation or asks for the missing project decision.
 

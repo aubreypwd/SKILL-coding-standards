@@ -740,6 +740,55 @@ const locations = {
 };
 ```
 
+### Browser script IIFE wrapper
+
+Wrap new classic browser-loaded `.js` files and inline `<script>` blocks in a classic WordPress function IIFE so declarations do not leak onto `window`. Pass arguments such as `( function ( $ ) { ... } )( jQuery );` when needed, indent the contents by one tab with normal Breathing Room, and omit `'use strict';` unless the project requires it. ES modules (`<script type="module">` or `import`/`export`) and bundled or Node modules are exempt because they are already module-scoped. Do not silently wrap existing unwrapped browser `.js` files during unrelated edits unless requested or verified safe.
+
+```js
+( function () {
+
+	function closePanel( panel ) {
+
+		if ( false === panel instanceof HTMLElement ) {
+			return;
+		}
+
+		panel.hidden = true;
+	}
+
+	document.addEventListener( `keydown`, function ( event ) {
+
+		if ( `Escape` !== event.key ) {
+			return;
+		}
+
+		closePanel( document.querySelector( `.notice-panel` ) );
+	} );
+} )();
+```
+
+When a function is intentionally global, keep the IIFE wrapper so internal helpers remain private and attach the global explicitly to `window`.
+
+```js
+( function () {
+
+	function isDismissiblePanel( panel ) {
+		return panel instanceof HTMLElement && panel.classList.contains( `notice-panel` );
+	}
+
+	function closePanel( panel ) {
+
+		if ( false === isDismissiblePanel( panel ) ) {
+			return;
+		}
+
+		panel.hidden = true;
+	}
+
+	window.closePanel = closePanel;
+} )();
+```
+
 ## Combined example
 
 This small example keeps the BEM class names consistent across markup, CSS, and JavaScript.
